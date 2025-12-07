@@ -178,14 +178,14 @@ export default function App() {
 
               <div className="hidden md:flex items-center gap-3 text-[18px] text-slate-300">
                 <a
-                  href="YOUR_LINKEDIN_URL"
+                  href="https://www.linkedin.com/in/kavyansh-kapoor-a8052028a/"
                   target="_blank"
                   className="hover:text-fuchsia-400 transition-colors"
                 >
                   <FaLinkedin />
                 </a>
                 <a
-                  href="YOUR_GITHUB_URL"
+                  href="https://github.com/Kavix28"
                   target="_blank"
                   className="hover:text-fuchsia-400 transition-colors"
                 >
@@ -427,7 +427,7 @@ export default function App() {
                   "Improved recognition through optimized preprocessing.",
                   "Asynchronous backend using Celery + Redis.",
                 ]}
-                link="https://github.com/your-username/anpr-project"
+                link="https://github.com/Kavix28"
               />
               <ProjectCard
                 badge="NLP"
@@ -438,7 +438,7 @@ export default function App() {
                   "Vector store with FAISS for document retrieval.",
                   "High precision in context retrieval and responses.",
                 ]}
-                link="https://github.com/your-username/campus-connect-chatbot"
+                link="https://github.com/Kavix28/CHATBOT"
               />
               <ProjectCard
                 badge="Full-Stack"
@@ -576,14 +576,14 @@ export default function App() {
                 </p>
                 <div className="flex gap-3 pt-2 text-xs">
                   <a
-                    href="YOUR_LINKEDIN_URL"
+                    href="https://www.linkedin.com/in/kavyansh-kapoor-a8052028a/"
                     target="_blank"
                     className="inline-flex items-center gap-1 text-fuchsia-300 hover:text-fuchsia-100"
                   >
                     <FaLinkedin /> LinkedIn
                   </a>
                   <a
-                    href="YOUR_GITHUB_URL"
+                    href="https://github.com/Kavix28"
                     target="_blank"
                     className="inline-flex items-center gap-1 text-fuchsia-300 hover:text-fuchsia-100"
                   >
