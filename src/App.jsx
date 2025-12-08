@@ -56,22 +56,31 @@ export default function App() {
   const [activeNav, setActiveNav] = useState("home");
   const [showTop, setShowTop] = useState(false);
   const [eduTab, setEduTab] = useState("education");
-  const [showBrand, setShowBrand] = useState(false); // controls name going to navbar
-  const [success, setSuccess] = useState(false); // contact form success popup
+  const [showBrand, setShowBrand] = useState(false);
+  const [success, setSuccess] = useState(false);
 
+  // 🔹 Smooth scroll with offset so navbar doesn't cover the section heading
   const handleNavClick = (id) => {
     setMenuOpen(false);
     setActiveNav(id);
+
     const el = document.getElementById(id);
-    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (el) {
+      const HEADER_OFFSET = 96; // ~pt-24 (24 * 4px)
+      const rect = el.getBoundingClientRect();
+      const y = rect.top + window.scrollY - HEADER_OFFSET;
+
+      window.scrollTo({
+        top: y,
+        behavior: "smooth",
+      });
+    }
   };
 
   useEffect(() => {
     const handleScroll = () => {
       const scrollY = window.scrollY;
       setShowTop(scrollY > 300);
-
-      // when hero name moves up into navbar
       setShowBrand(scrollY > 120);
 
       const offsets = NAV_ITEMS.map((item) => {
@@ -99,7 +108,7 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  // 🔔 CONTACT FORM SUBMIT HANDLER (Web3Forms)
+  // CONTACT FORM SUBMIT HANDLER (Web3Forms)
   const handleContactSubmit = async (e) => {
     e.preventDefault();
     const form = e.target;
@@ -134,64 +143,88 @@ export default function App() {
 
   return (
     <LayoutGroup>
-      <div className="min-h-screen bg-slate-950 text-slate-100 relative">
-        {/* NAVBAR */}
-        <header className="sticky top-0 z-30 border-b border-slate-800 bg-slate-950/95 backdrop-blur">
-          <nav className="max-w-6xl mx-auto flex items-center justify-between px-4 py-3">
-            {/* Left (empty – can be logo later) */}
-            <div className="flex items-center gap-3" />
+      {/* NOTE: overflow-x-hidden only (NOT overflow-hidden) so vertical scroll works */}
+      <div className="min-h-screen bg-space text-slate-100 relative overflow-x-hidden">
+        {/* ======= CYBERTRON GRID BACKGROUND ======= */}
+        <div className="tf-grid" />
+        {/* Energon orbs */}
+        <div className="tf-energon tf-energon-left" />
+        <div className="tf-energon tf-energon-right" />
+        {/* floating “circuit” particles */}
+        {[...Array(18)].map((_, i) => (
+          <div
+            key={i}
+            className="tf-particle"
+            style={{
+              top: Math.random() * 100 + "%",
+              left: Math.random() * 100 + "%",
+              animationDelay: `${Math.random() * 8}s`,
+              transform: `scale(${0.4 + Math.random() * 1.5})`,
+            }}
+          />
+        ))}
 
-            {/* Desktop Nav */}
+        {/* NAVBAR (now FIXED so it never scrolls away) */}
+        <header className="fixed top-0 left-0 right-0 z-50 border-b border-slate-800/80 bg-nav/80 backdrop-blur-xl tf-nav-shadow">
+          <nav className="max-w-6xl mx-auto flex items-center justify-between px-4 py-3">
+            {/* LEFT: animated name target */}
+            <div className="flex-1 flex items-center">
+              {showBrand && (
+                <motion.span
+                  layoutId="brand-name"
+                  layout
+                  transition={{ duration: 0.9, ease: "easeInOut" }}
+                  className="hidden md:inline-block text-sm font-semibold text-sky-200"
+                >
+                  Kavyansh Kapoor
+                </motion.span>
+              )}
+            </div>
+
+            {/* CENTER: Desktop Nav */}
             <div className="hidden md:flex gap-6 text-xs md:text-sm">
               {NAV_ITEMS.map((item) => (
                 <button
                   key={item.id}
                   onClick={() => handleNavClick(item.id)}
-                  className={`relative pb-1 transition-colors ${
+                  className={`relative pb-1 transition-colors tf-nav-item ${
                     activeNav === item.id
-                      ? "text-fuchsia-300"
-                      : "text-slate-200 hover:text-fuchsia-300"
+                      ? "text-sky-300"
+                      : "text-slate-200 hover:text-sky-300"
                   }`}
                 >
                   {item.label}
                   <span
-                    className={`absolute left-0 -bottom-0.5 h-[2px] rounded-full bg-gradient-to-r from-fuchsia-500 to-indigo-500 transition-all duration-300 ${
-                      activeNav === item.id ? "w-full" : "w-0"
+                    className={`tf-nav-underline ${
+                      activeNav === item.id
+                        ? "w-full opacity-100"
+                        : "w-0 opacity-0"
                     }`}
                   />
                 </button>
               ))}
             </div>
 
-            {/* Right – NAME (when scrolled) + icons */}
-            <div className="flex items-center gap-3">
-              {showBrand && (
-                <motion.span
-                  layoutId="brand-name"
-                  layout
-                  transition={{ duration: 1.0, ease: "easeInOut" }}
-                  className="hidden md:inline-block text-xs font-semibold text-fuchsia-200 bg-slate-900/80 border border-fuchsia-500/70 rounded-full px-3 py-1 shadow-lg"
-                >
-                  Kavyansh Kapoor
-                </motion.span>
-              )}
-
-              <div className="hidden md:flex items-center gap-3 text-[18px] text-slate-300">
+            {/* RIGHT: social icons + mobile menu */}
+            <div className="flex-1 flex items-center justify-end gap-3">
+              <div className="hidden md:flex items-center gap-4 ml-6 text-[18px] text-slate-300">
                 <a
                   href="https://www.linkedin.com/in/kavyansh-kapoor-a8052028a/"
                   target="_blank"
-                  className="hover:text-fuchsia-400 transition-colors"
+                  rel="noreferrer"
+                  className="hover:text-sky-400 transition-colors"
                 >
                   <FaLinkedin />
                 </a>
                 <a
                   href="https://github.com/Kavix28"
                   target="_blank"
-                  className="hover:text-fuchsia-400 transition-colors"
+                  rel="noreferrer"
+                  className="hover:text-sky-400 transition-colors"
                 >
                   <FaGithub />
                 </a>
-                <button className="p-2 rounded-full bg-slate-900 border border-slate-700 text-amber-300 hover:border-fuchsia-500 transition-colors">
+                <button className="p-2 rounded-full bg-slate-900 border border-slate-700 text-amber-300 hover:border-sky-500 transition-colors">
                   <BsMoonStars size={14} />
                 </button>
               </div>
@@ -208,16 +241,16 @@ export default function App() {
 
           {/* Mobile nav */}
           {menuOpen && (
-            <div className="md:hidden border-t border-slate-800 bg-slate-950/98">
+            <div className="md:hidden border-t border-slate-800 bg-nav/95">
               <div className="max-w-6xl mx-auto px-4 py-3 flex flex-wrap gap-3 text-xs">
                 {NAV_ITEMS.map((item) => (
                   <button
                     key={item.id}
                     onClick={() => handleNavClick(item.id)}
-                    className={`px-3 py-1 rounded-full border ${
+                    className={`px-3 py-1 rounded-full border tf-chip ${
                       activeNav === item.id
-                        ? "bg-fuchsia-600/20 border-fuchsia-400 text-fuchsia-200"
-                        : "bg-slate-900 border-slate-700 text-slate-100"
+                        ? "bg-sky-500/15 border-sky-400 text-sky-200"
+                        : "bg-slate-900/80 border-slate-700 text-slate-100"
                     }`}
                   >
                     {item.label}
@@ -228,85 +261,103 @@ export default function App() {
           )}
         </header>
 
-        {/* MAIN CONTENT */}
-        <main className="relative max-w-6xl mx-auto px-4 py-10 space-y-20 overflow-hidden">
-          {/* Background blobs */}
-          <div className="pointer-events-none absolute inset-0 -z-10 opacity-70">
-            <div className="animate-blob bg-fuchsia-600/30 blur-3xl w-72 h-72 absolute -top-16 -left-10 rounded-full" />
-            <div className="animate-blob animation-delay-2000 bg-indigo-600/30 blur-3xl w-80 h-80 absolute -bottom-10 right-0 rounded-full" />
-            <div className="animate-blob animation-delay-4000 bg-violet-700/30 blur-3xl w-64 h-64 absolute top-1/2 left-1/3 rounded-full" />
-          </div>
-
+        {/* MAIN CONTENT (note pt-24 to clear fixed navbar height) */}
+        <main className="relative max-w-6xl mx-auto px-4 pt-24 pb-10 space-y-20">
           {/* HERO */}
           <motion.section
             id="home"
-            className="grid md:grid-cols-[1.6fr,1.1fr] gap-10 items-center"
+            className="grid md:grid-cols-[1.6fr,1.1fr] gap-10 items-center pt-4"
             variants={fadeInUp}
             initial="hidden"
             animate="show"
             transition={{ duration: 0.7, ease: "easeOut" }}
           >
             {/* Left text */}
-            <div className="space-y-5">
-              <p className="text-xs uppercase tracking-[0.26em] text-fuchsia-300">
+            <div className="space-y-6">
+              <p className="text-[11px] md:text-xs uppercase tracking-[0.26em] text-sky-300/90">
                 ML Enthusiast • Data Analyst • Lifelong Learner
               </p>
-              <h1 className="text-3xl md:text-4xl font-bold text-slate-50">
+              <h1 className="text-3xl md:text-4xl font-bold text-slate-50 tf-title">
                 Hello, I&apos;m{" "}
                 {!showBrand && (
                   <motion.span
                     layoutId="brand-name"
                     layout
-                    transition={{ duration: 1.0, ease: "easeInOut" }}
-                    className="text-fuchsia-400 inline-block"
+                    transition={{ duration: 0.9, ease: "easeInOut" }}
+                    className="text-sky-400 inline-block tf-title-accent"
                   >
                     Kavyansh Kapoor
                   </motion.span>
                 )}
               </h1>
+
               <p className="text-sm md:text-base text-slate-300 leading-relaxed max-w-xl">
-                A passionate CSE student from VIT Bhopal, building AI-powered
-                solutions, computer vision systems and optimization-driven
-                models to solve real-world problems.
+                A Computer Science engineer from VIT Bhopal,{" "}
+                <span className="text-sky-300">
+                  transforming complex datasets into intelligent systems
+                </span>{" "}
+                — from computer vision pipelines to optimization-driven models.
               </p>
 
               <div className="flex flex-wrap gap-2 text-[11px] md:text-xs">
-                <span className="pill">💡 ML Enthusiast</span>
-                <span className="pill">📊 Data Analyst</span>
-                <span className="pill">🌱 Always Learning</span>
+                <span className="tf-pill tf-pill-primary">
+                  ⚡ Transforming Data
+                </span>
+                <span className="tf-pill">📊 Analytics & ML</span>
+                <span className="tf-pill">🤖 GenAI & RAG</span>
               </div>
 
               <div className="flex flex-wrap gap-4 pt-2 text-sm">
                 <a
                   href="#projects"
-                  className="magnetic inline-flex items-center justify-center px-6 py-2 rounded-full bg-gradient-to-r from-fuchsia-500 via-purple-500 to-indigo-500 text-sm font-semibold text-white shadow-lg"
+                  className="tf-primary-btn inline-flex items-center justify-center px-6 py-2 rounded-full text-sm font-semibold text-slate-950 shadow-lg"
                 >
                   View My Projects
                 </a>
                 <a
                   href="#contact"
-                  className="magnetic inline-flex items-center justify-center px-6 py-2 rounded-full border border-fuchsia-400/70 text-sm font-semibold text-fuchsia-200 bg-slate-900/60"
+                  className="tf-ghost-btn inline-flex items-center justify-center px-6 py-2 rounded-full text-sm font-semibold"
                 >
                   Get In Touch
                 </a>
               </div>
+
+              {/* Stats row */}
+              <div className="grid grid-cols-3 gap-3 pt-4 text-xs md:text-sm">
+                <HeroStat label="Projects" value="6+" />
+                <HeroStat label="Certificates" value="5" />
+                <HeroStat label="Research Papers" value="1" />
+              </div>
             </div>
 
-            {/* Right hero card */}
+            {/* Right hero “Transformers frame” */}
             <motion.div
-              className="glass-card rounded-3xl p-5 md:p-6 flex flex-col items-center w-full max-w-sm"
+              className="tf-hero-frame"
               variants={cardVariants}
               initial="hidden"
               animate="show"
             >
-              <div className="relative w-32 h-32 md:w-40 md:h-40 rounded-2xl overflow-hidden bg-gradient-to-br from-fuchsia-500 via-purple-500 to-indigo-500 flex items-center justify-center text-4xl font-bold text-slate-50 shadow-[0_0_40px_rgba(236,72,153,0.7)]">
-                K
-              </div>
-              <div className="mt-4 text-center space-y-1">
-                <p className="font-semibold text-slate-50">Kavyansh Kapoor</p>
-                <p className="text-xs text-slate-400">
-                  Data Analyst & AI / ML Developer
-                </p>
+              <div className="tf-hero-inner">
+                <div className="tf-avatar-wrapper">
+                  <div className="tf-avatar-ring" />
+                  <div className="tf-avatar-core">K</div>
+                </div>
+                <div className="mt-4 text-center space-y-1">
+                  <p className="font-semibold text-slate-50 tracking-wide">
+                    Kavyansh Kapoor
+                  </p>
+                  <p className="text-[11px] text-slate-400">
+                    Data Analyst &amp; AI / ML Developer
+                  </p>
+                </div>
+                <div className="mt-4 flex flex-wrap gap-2 justify-center text-[10px] text-slate-300">
+                  <span className="tf-chip-small">
+                    Python • TensorFlow • PyTorch
+                  </span>
+                  <span className="tf-chip-small">
+                    React • Node.js • LangChain
+                  </span>
+                </div>
               </div>
             </motion.div>
           </motion.section>
@@ -314,7 +365,7 @@ export default function App() {
           {/* ABOUT */}
           <AnimatedSection id="about" title="About Me">
             <motion.div
-              className="glass-card rounded-3xl p-5 md:p-6 text-sm md:text-base text-slate-200 leading-relaxed"
+              className="tf-card text-sm md:text-base text-slate-200 leading-relaxed"
               variants={cardVariants}
               initial="hidden"
               whileInView="show"
@@ -421,7 +472,7 @@ export default function App() {
               <ProjectCard
                 badge="CV"
                 title="Automatic Number Plate Recognition (ANPR)"
-                tech="Python · OpenCV · TensorFlow · Flask · Celery"
+                tech={["Python", "OpenCV", "TensorFlow", "Flask", "Celery"]}
                 description="Real-time ANPR system to detect and recognize license plates from video streams."
                 bullets={[
                   "Improved recognition through optimized preprocessing.",
@@ -432,7 +483,7 @@ export default function App() {
               <ProjectCard
                 badge="NLP"
                 title="Campus Connect Chatbot (RAG-based)"
-                tech="Python · LangChain · Rasa · FAISS"
+                tech={["Python", "LangChain", "Rasa", "FAISS"]}
                 description="RAG-powered chatbot that answers campus queries using semantic search."
                 bullets={[
                   "Vector store with FAISS for document retrieval.",
@@ -443,7 +494,7 @@ export default function App() {
               <ProjectCard
                 badge="Full-Stack"
                 title="Dhawan & Associates Legal Website"
-                tech="React · Node.js · REST APIs"
+                tech={["React", "Node.js", "REST APIs"]}
                 description="Responsive website for a legal firm with modern UI and secure backend."
                 bullets={[
                   "Implemented authentication and clean REST APIs.",
@@ -478,13 +529,13 @@ export default function App() {
           {/* EDUCATION & EXPERIENCE */}
           <AnimatedSection id="edu-exp" title="Education & Experience">
             <div className="flex justify-center mb-4">
-              <div className="inline-flex items-center rounded-full bg-slate-900/80 border border-slate-700 p-1 text-xs">
+              <div className="inline-flex items-center rounded-full bg-slate-900/80 border border-slate-700 p-1 text-xs tf-chip">
                 <button
                   onClick={() => setEduTab("education")}
                   className={`px-4 py-1 rounded-full transition-colors ${
                     eduTab === "education"
-                      ? "bg-gradient-to-r from-fuchsia-500 to-purple-500 text-white"
-                      : "text-slate-300 hover:text-fuchsia-200"
+                      ? "bg-sky-500 text-slate-950"
+                      : "text-slate-300 hover:text-sky-200"
                   }`}
                 >
                   Education
@@ -493,8 +544,8 @@ export default function App() {
                   onClick={() => setEduTab("experience")}
                   className={`px-4 py-1 rounded-full transition-colors ${
                     eduTab === "experience"
-                      ? "bg-gradient-to-r from-fuchsia-500 to-purple-500 text-white"
-                      : "text-slate-300 hover:text-fuchsia-200"
+                      ? "bg-sky-500 text-slate-950"
+                      : "text-slate-300 hover:text-sky-200"
                   }`}
                 >
                   Experience
@@ -544,7 +595,7 @@ export default function App() {
           {/* CONTACT */}
           <AnimatedSection id="contact" title="Get In Touch">
             <motion.div
-              className="glass-card rounded-3xl p-5 md:p-6 grid gap-6 md:grid-cols-2 text-sm"
+              className="tf-card grid gap-6 md:grid-cols-2 text-sm"
               variants={cardVariants}
               initial="hidden"
               whileInView="show"
@@ -557,18 +608,18 @@ export default function App() {
                   something impactful together.
                 </p>
                 <p className="flex items-center gap-2">
-                  <HiOutlineMail className="text-fuchsia-400" />
+                  <HiOutlineMail className="text-sky-400" />
                   <span className="font-medium text-slate-100">Email:</span>
                   <a
                     href="mailto:kavyakapoor28i@gmail.com"
-                    className="text-fuchsia-300 hover:text-fuchsia-200"
+                    className="text-sky-300 hover:text-sky-200"
                   >
                     kavyakapoor28i@gmail.com
                   </a>
                 </p>
                 <p>
                   <span className="font-medium text-slate-100">Phone:</span>{" "}
-                  <span className="text-fuchsia-300">+91 9958277244</span>
+                  <span className="text-sky-300">+91 9958277244</span>
                 </p>
                 <p>
                   <span className="font-medium text-slate-100">Location:</span>{" "}
@@ -578,14 +629,16 @@ export default function App() {
                   <a
                     href="https://www.linkedin.com/in/kavyansh-kapoor-a8052028a/"
                     target="_blank"
-                    className="inline-flex items-center gap-1 text-fuchsia-300 hover:text-fuchsia-100"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 text-sky-300 hover:text-sky-100"
                   >
                     <FaLinkedin /> LinkedIn
                   </a>
                   <a
                     href="https://github.com/Kavix28"
                     target="_blank"
-                    className="inline-flex items-center gap-1 text-fuchsia-300 hover:text-fuchsia-100"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 text-sky-300 hover:text-sky-100"
                   >
                     <FaGithub /> GitHub
                   </a>
@@ -594,7 +647,6 @@ export default function App() {
 
               {/* Contact form using Web3Forms */}
               <form onSubmit={handleContactSubmit} className="space-y-3">
-                {/* 🔑 Your Web3Forms access key */}
                 <input
                   type="hidden"
                   name="access_key"
@@ -625,7 +677,7 @@ export default function App() {
                   </label>
                   <textarea
                     rows={3}
-                    className="w-full rounded-lg bg-slate-900/70 border border-slate-700 px-3 py-2 text-xs focus:outline-none focus:border-fuchsia-400"
+                    className="w-full rounded-lg bg-slate-950/80 border border-slate-700 px-3 py-2 text-xs focus:outline-none focus:border-sky-400"
                     placeholder="Write your message..."
                     name="message"
                     required
@@ -633,7 +685,7 @@ export default function App() {
                 </div>
                 <button
                   type="submit"
-                  className="magnetic px-5 py-2 rounded-full bg-gradient-to-r from-fuchsia-500 via-purple-500 to-indigo-500 text-xs font-semibold text-white"
+                  className="tf-primary-btn px-5 py-2 rounded-full text-xs font-semibold text-slate-950"
                 >
                   Send Message
                 </button>
@@ -646,7 +698,7 @@ export default function App() {
         {showTop && (
           <button
             onClick={scrollToTop}
-            className="fixed bottom-5 right-5 z-40 rounded-full bg-fuchsia-500 text-white p-3 shadow-xl hover:bg-fuchsia-400 transition-colors"
+            className="fixed bottom-5 right-5 z-40 rounded-full bg-sky-500 text-slate-950 p-3 shadow-xl hover:bg-sky-400 transition-colors"
           >
             <BsArrowUp size={18} />
           </button>
@@ -657,14 +709,14 @@ export default function App() {
           <motion.div
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm"
+            className="fixed inset-0 z-50 flex items_center justify-center bg-black/60 backdrop-blur-sm"
             onClick={() => setSuccess(false)}
           >
             <div
-              className="glass-card rounded-3xl p-6 text-center shadow-xl max-w-xs mx-4"
+              className="tf-card text-center max-w-xs mx-4"
               onClick={(e) => e.stopPropagation()}
             >
-              <h2 className="text-lg font-semibold text-fuchsia-300">
+              <h2 className="text-lg font-semibold text-sky-300">
                 🎉 Message Sent!
               </h2>
               <p className="text-sm text-slate-200 mt-2">
@@ -673,7 +725,7 @@ export default function App() {
               </p>
               <button
                 onClick={() => setSuccess(false)}
-                className="mt-4 px-5 py-2 rounded-full bg-gradient-to-r from-fuchsia-500 to-indigo-500 text-xs font-semibold text-white"
+                className="mt-4 tf-primary-btn px-5 py-2 rounded-full text-xs font-semibold text-slate-950"
               >
                 Close
               </button>
@@ -682,7 +734,7 @@ export default function App() {
         )}
 
         {/* FOOTER */}
-        <footer className="border-t border-slate-800 py-4 text-center text-[11px] text-slate-400">
+        <footer className="border-t border-slate-800/70 py-4 text-center text-[11px] text-slate-400 bg-nav/60">
           © {new Date().getFullYear()}{" "}
           <span className="font-medium text-slate-100">Kavyansh Kapoor</span> ·
           Portfolio
@@ -720,29 +772,43 @@ function AnimatedSection({ id, title, children }) {
   );
 }
 
+function HeroStat({ label, value }) {
+  return (
+    <div className="rounded-2xl bg-slate-950/80 border border-slate-700/80 px-3 py-2 tf-stat">
+      <p className="text-[11px] text-slate-400">{label}</p>
+      <p className="text-base md:text-lg font-semibold text-sky-300">
+        {value}
+      </p>
+    </div>
+  );
+}
+
 function SkillCategory({ title, items }) {
   return (
     <motion.div
-      className="glass-card rounded-3xl p-4 md:p-5 text-sm"
+      className="tf-card text-sm hover:-translate-y-1 hover:shadow-[0_0_30px_rgba(56,189,248,0.35)] transition-transform"
       variants={cardVariants}
       initial="hidden"
       whileInView="show"
       viewport={{ once: true, amount: 0.3 }}
     >
-      <h3 className="font-semibold text-slate-50 mb-3">{title}</h3>
-      <div className="space-y-2 text-xs md:text-sm">
+      <h3 className="font-semibold text-slate-50 mb-3 flex items-center gap-2">
+        <span className="w-1.5 h-5 rounded-full bg-gradient-to-b from-sky-400 to-emerald-400" />
+        {title}
+      </h3>
+      <div className="flex flex-wrap gap-2">
         {items.map((item) => (
-          <div
+          <span
             key={item.label}
-            className="flex items-center gap-2 text-slate-200"
+            className="inline-flex items-center rounded-full border border-slate-700 bg-slate-950/80 px-3 py-1 text-[11px] text-slate-200 tf-chip"
           >
             {item.icon && (
-              <span className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-slate-900 text-fuchsia-300 text-[14px]">
+              <span className="text-[14px] mr-1 flex items-center">
                 {item.icon}
               </span>
             )}
-            <span>{item.label}</span>
-          </div>
+            {item.label}
+          </span>
         ))}
       </div>
     </motion.div>
@@ -754,7 +820,7 @@ function CertificateCard({ image, title, issuer, date, description, link }) {
 
   return (
     <motion.div
-      className="glass-card rounded-3xl p-4 md:p-5 text-sm flex flex-col justify-between"
+      className="tf-card text-sm flex flex-col justify-between hover:-translate-y-1 hover:shadow-[0_0_28px_rgba(129,140,248,0.45)] transition-transform"
       variants={cardVariants}
       initial="hidden"
       whileInView="show"
@@ -779,7 +845,8 @@ function CertificateCard({ image, title, issuer, date, description, link }) {
         <a
           href={link}
           target="_blank"
-          className="mt-3 inline-block text-[11px] text-fuchsia-300 hover:text-fuchsia-100"
+          rel="noreferrer"
+          className="mt-3 inline-block text-[11px] text-sky-300 hover:text-sky-100"
         >
           View Certificate →
         </a>
@@ -795,18 +862,27 @@ function ProjectCard({ badge, title, tech, description, bullets, link }) {
       href={link}
       target="_blank"
       rel="noopener noreferrer"
-      className="glass-card rounded-3xl p-4 md:p-5 text-sm flex flex-col justify-between cursor-pointer hover:scale-[1.02] transition-transform hover:shadow-[0_0_20px_rgba(236,72,153,0.35)]"
+      className="tf-card text-sm flex flex-col justify-between cursor-pointer hover:-translate-y-1 hover:shadow-[0_0_26px_rgba(56,189,248,0.35)] transition-transform"
       variants={cardVariants}
       initial="hidden"
       whileInView="show"
       viewport={{ once: true, amount: 0.3 }}
     >
       <div>
-        <span className="inline-flex items-center px-3 py-1 mb-2 rounded-full bg-fuchsia-500/15 text-[11px] text-fuchsia-300 border border-fuchsia-500/50">
+        <span className="inline-flex items-center px-3 py-1 mb-2 rounded-full bg-sky-500/15 text-[11px] text-sky-300 border border-sky-500/50">
           {badge}
         </span>
         <h3 className="font-semibold text-slate-50">{title}</h3>
-        <p className="text-[11px] text-slate-400 mt-1">{tech}</p>
+        <div className="flex flex-wrap gap-1 mt-1 text-[10px] text-slate-300">
+          {tech.map((t) => (
+            <span
+              key={t}
+              className="px-2 py-0.5 rounded-full bg-slate-950/80 border border-slate-700"
+            >
+              {t}
+            </span>
+          ))}
+        </div>
         <p className="text-xs md:text-sm text-slate-200 mt-2">{description}</p>
         <ul className="mt-2 space-y-1 text-xs text-slate-300">
           {bullets.map((b) => (
@@ -814,7 +890,7 @@ function ProjectCard({ badge, title, tech, description, bullets, link }) {
           ))}
         </ul>
       </div>
-      <span className="mt-3 inline-block text-[11px] text-fuchsia-300 hover:text-fuchsia-100">
+      <span className="mt-3 inline-block text-[11px] text-sky-300 hover:text-sky-100">
         🔗 View →
       </span>
     </motion.a>
@@ -824,14 +900,14 @@ function ProjectCard({ badge, title, tech, description, bullets, link }) {
 function AchievementCard({ year, title, description }) {
   return (
     <motion.div
-      className="glass-card rounded-3xl p-4 md:p-5 text-sm flex flex-col gap-2"
+      className="tf-card text-sm flex flex-col gap-2 hover:-translate-y-1 hover:shadow-[0_0_26px_rgba(56,189,248,0.25)] transition-transform"
       variants={cardVariants}
       initial="hidden"
       whileInView="show"
       viewport={{ once: true, amount: 0.3 }}
     >
-      <div className="inline-flex items-center gap-2 text-[11px] text-fuchsia-300">
-        <span className="px-2 py-0.5 rounded-full border border-fuchsia-400/60 bg-fuchsia-500/15">
+      <div className="inline-flex items-center gap-2 text-[11px] text-sky-300">
+        <span className="px-2 py-0.5 rounded-full border border-sky-400/60 bg-sky-500/10">
           {year}
         </span>
         <span>🏅 Achievement</span>
@@ -845,13 +921,13 @@ function AchievementCard({ year, title, description }) {
 function TimelineItem({ year, title, subtitle, description }) {
   return (
     <motion.div
-      className="glass-card rounded-3xl p-4 md:p-5 text-sm"
+      className="tf-card text-sm hover:-translate-y-1 hover:shadow-[0_0_26px_rgba(129,140,248,0.35)] transition-transform"
       variants={cardVariants}
       initial="hidden"
       whileInView="show"
       viewport={{ once: true, amount: 0.3 }}
     >
-      <p className="text-[11px] text-fuchsia-300 mb-1">{year}</p>
+      <p className="text-[11px] text-sky-300 mb-1">{year}</p>
       <h4 className="font-semibold text-slate-50 text-sm">{title}</h4>
       <p className="text-[11px] text-slate-400 mb-2">{subtitle}</p>
       <p className="text-xs md:text-sm text-slate-200">{description}</p>
@@ -867,7 +943,7 @@ function InputField({ label, type, name, required }) {
         type={type}
         name={name}
         required={required}
-        className="w-full rounded-lg bg-slate-900/70 border border-slate-700 px-3 py-2 text-xs focus:outline-none focus:border-fuchsia-400"
+        className="w-full rounded-lg bg-slate-950/80 border border-slate-700 px-3 py-2 text-xs focus:outline-none focus:border-sky-400"
         placeholder={label}
       />
     </div>
